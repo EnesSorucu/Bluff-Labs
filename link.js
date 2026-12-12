@@ -24,10 +24,12 @@
 
   if (isIOS) document.querySelectorAll(".ios-note").forEach(n => n.hidden = false);
 
-  // Keep ?s=... when switching language.
+  // Keep ?s=... when switching language; remember the choice instead of putting ?lang= in the URL.
   document.querySelectorAll("[data-keep-query]").forEach(a => {
-    const p = new URLSearchParams(location.search); p.set("lang", document.documentElement.lang === "tr" ? "en" : "tr");
-    a.href = a.getAttribute("href") + "?" + p.toString();
+    const p = new URLSearchParams(location.search); p.delete("lang");
+    const qs = p.toString();
+    a.href = a.getAttribute("href") + (qs ? "?" + qs : "") + location.hash;
+    a.addEventListener("click", () => { try { localStorage.setItem("bl-lang", a.lang); } catch (e) {} });
   });
 
   const share = document.querySelector(".share");
